@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>JEES Playground — Compression + KV + Chess</title>
+<link rel="stylesheet" href="styles.css"/></head>
+<body><header><h1>JEES Playground</h1><p>Visualize Compression & KV results and compute JEES metrics locally.</p></header>
+<main>
+<section class="card"><h2>1) Compression Viewer</h2><div class="inputs"><input type="file" id="csvFile" accept=".csv"/><button id="loadSampleCsv">Load sample</button></div><div id="csvSummary" class="mono small"></div><canvas id="plotRatioSpeed" width="900" height="360"></canvas><canvas id="plotRatioDecomp" width="900" height="360"></canvas><div id="csvTable" class="table"></div></section>
+<section class="card"><h2>2) KV-cache Viewer</h2><div class="inputs"><input type="file" id="kvJson" accept=".json"/><button id="loadSampleKv">Load sample</button></div><div id="kvSummary" class="mono small"></div></section>
+<section class="card"><h2>3) JEES Chess Metric</h2><div class="inputs"><textarea id="fenInput" rows="6" placeholder="FEN per line..."></textarea><div class="row"><button id="loadSampleFEN">Load sample</button><label>Blunder threshold: <input type="range" id="thresh" min="0.5" max="3.0" step="0.1" value="1.5"></label><span id="threshLabel" class="small mono">1.5</span></div></div><div class="jeesRow"><div class="gauge"><canvas id="gaugeTension" width="220" height="160"></canvas><div class="glabel">Tension</div></div><div class="gauge"><canvas id="gaugeCoherence" width="220" height="160"></canvas><div class="glabel">Coherence</div></div><div class="gauge"><canvas id="gaugeCollapse" width="220" height="160"></canvas><div class="glabel">Collapse</div></div></div><div class="row"><div id="jeesNumbers" class="mono"></div></div><div class="row"><div id="board" class="board"></div><div class="controls"><button id="prevPos">◀ Prev</button><button id="nextPos">Next ▶</button><div class="mono small" id="fenNow"></div></div></div></section>
+</main><footer><p>All computations are local to your browser.</p></footer><script src="app.js"></script></body></html>

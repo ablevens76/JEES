@@ -1,0 +1,7 @@
+file,bytes,sha256,codec,level,threads,c_bytes,ratio,c_time_s,c_mbps,d_time_s,d_mbps,verify_ok
+img1.png,24576,deadbeef,zstd,3,0,8192,3.000,0.010,2.3,0.006,3.9,True
+txt1.txt,102400,deadbeee,zstd,3,0,20480,5.000,0.030,3.1,0.012,8.1,True
+log1.json,204800,deadbeed,zstd,3,0,40960,5.000,0.050,3.9,0.020,9.8,True
+img1.png,24576,deadbeef,brotli,5,0,7680,3.200,0.020,1.1,0.008,2.9,True
+txt1.txt,102400,deadbeee,brotli,5,0,18432,5.556,0.040,2.3,0.014,7.0,True
+log1.json,204800,deadbeed,brotli,5,0,38912,5.265,0.060,3.3,0.022,9.1,True

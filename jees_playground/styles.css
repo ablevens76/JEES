@@ -1,0 +1,29 @@
+*{box-sizing:border-box}
+:root{--bg:#0f1116;--fg:#e6e6e6;--soft:#1a1d27;--acc:#7aa2f7;--mut:#8a8fa3}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,Segoe UI,Roboto,Arial}
+header{padding:20px 24px;border-bottom:1px solid #202334;background:var(--soft)}
+h1{margin:0 0 4px 0}
+main{max-width:1100px;margin:20px auto;padding:0 16px}
+.card{background:#121522;border:1px solid #1f2232;border-radius:14px;padding:16px;margin:18px 0}
+.inputs{display:flex;gap:10px;align-items:center;margin:10px 0}
+.row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.table{max-height:240px;overflow:auto;border:1px solid #1f2232;border-radius:8px;padding:6px}
+.table table{border-collapse:collapse;width:100%}
+.table th,.table td{border-bottom:1px solid #1f2232;padding:6px 8px;font-size:12px;color:#c9cee5}
+.table th{position:sticky;top:0;background:#15182a;color:#cfd3e6}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.small{font-size:12px;color:#c9cee5}
+.board{display:grid;grid-template-columns:repeat(8,48px);grid-template-rows:repeat(8,48px);border:2px solid #2a2e44;border-radius:4px;overflow:hidden}
+.square{width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:28px}
+.dark{background:#2f3652}.light{background:#d6d8e2;color:#111}
+.controls{display:flex;flex-direction:column;gap:8px;margin-left:16px}
+.jeesRow{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0}
+.gauge{display:flex;flex-direction:column;align-items:center}
+.glabel{margin-top:-8px;color:#cfd3e6}
+canvas{background:#0e1120;border:1px solid #1f2232;border-radius:10px;margin:10px 0}
+button{background:var(--acc);color:#0b0d14;border:none;padding:8px 12px;border-radius:10px;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+input[type="file"]{background:#0e1120;border:1px dashed #2a2e44;border-radius:8px;padding:6px}
+textarea{width:100%;background:#0e1120;color:#e6e6e6;border:1px solid #1f2232;border-radius:8px;padding:8px}
+label{color:#cfd3e6}
+footer{padding:16px;text-align:center;color:#8a8fa3}

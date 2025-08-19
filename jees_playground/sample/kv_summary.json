@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "endpoint": "baseline",
+    "requests": 60,
+    "elapsed_s": 12.0,
+    "tps_mean": 150.0,
+    "tps_p95": 210.0,
+    "lat_p50_s": 0.38,
+    "lat_p95_s": 0.8,
+    "avg_vram_mb": 18000.0,
+    "peak_vram_mb": 19500.0,
+    "total_completion_tokens": 9600
+  },
+  "kv": {
+    "endpoint": "kv",
+    "requests": 60,
+    "elapsed_s": 10.0,
+    "tps_mean": 190.0,
+    "tps_p95": 250.0,
+    "lat_p50_s": 0.32,
+    "lat_p95_s": 0.65,
+    "avg_vram_mb": 15200.0,
+    "peak_vram_mb": 17000.0,
+    "total_completion_tokens": 9600
+  },
+  "perplexity": {
+    "baseline_ppl": 18.5,
+    "kv_ppl": 18.6
+  }
+}
