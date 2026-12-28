@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="JEES Qchess Emblem">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#bg)" stroke="#334155" stroke-width="2"/>
+  <!-- Subtle quantum orbit -->
+  <ellipse cx="32" cy="33" rx="22" ry="10" fill="none" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.55" transform="rotate(-24 32 33)"/>
+  <circle cx="51" cy="24" r="2.6" fill="#22d3ee"/>
+  <!-- Minimalist chess rook silhouette -->
+  <path d="M21 17h5v5h3v-5h6v5h3v-5h5v10l-4 3.5V41l3.5 3.5V49h-23v-4.5L25 41V30.5L21 27Z" fill="url(#accent)"/>
+  <!-- Pareto frontier curve overlaid cleanly -->
+  <path d="M12 46 Q24 39, 32 28 T52 14" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 2.5"/>
+  <circle cx="24" cy="36.5" r="2.1" fill="#10b981"/>
+  <circle cx="38" cy="21" r="2.1" fill="#10b981"/>
+</svg>
