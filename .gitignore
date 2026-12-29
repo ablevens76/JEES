@@ -1,0 +1,23 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Node / Optional local tooling
+node_modules/
+npm-debug.log*
+coverage/
+
+# Legacy Jekyll output (if ever run locally)
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Temp / Logs
+*.log
+*.tmp

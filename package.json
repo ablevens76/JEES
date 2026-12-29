@@ -1,0 +1,29 @@
+{
+  "name": "jees-playground",
+  "version": "2.0.0",
+  "description": "Zero-build, 100% offline multi-modal experiment playground: Compression Pareto Frontier, Transformer KV-Cache Footprint Analyzer, Chess Board Diff & Attack Comparator, and Qchess Split-Move Superposition Probe.",
+  "license": "MIT",
+  "author": "Aaron Blevens (ablevens76)",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node --check jees_playground/js/samples.js && node --check jees_playground/js/csv-pareto.js && node --check jees_playground/js/kv-cache.js && node --check jees_playground/js/chess-core.js && node --check jees_playground/js/qchess.js && node --check jees_playground/js/svg-charts.js && node --check jees_playground/js/app.js",
+    "lint": "npm run check && node --test tests/security-static.test.js",
+    "verify": "npm run check && npm test"
+  },
+  "keywords": [
+    "compression",
+    "pareto-frontier",
+    "kv-cache",
+    "llm",
+    "chess",
+    "fen",
+    "quantum-chess",
+    "zero-build",
+    "offline",
+    "svg"
+  ]
+}

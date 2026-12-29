@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="JEES Qchess — Zero-build, 100% offline multi-modal experiment playground for Compression Pareto frontiers, Transformer KV-cache sizing, Chess board diffing, and SU(2) Qchess superposition."/>
+  <title>JEES Qchess — Multi-Modal Experiment Playground</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg"/>
+  <meta http-equiv="refresh" content="0; url=./jees_playground/index.html"/>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #070b14; color: #e2e8f0;
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      padding: 24px;
+    }
+    .launcher {
+      max-width: 720px; width: 100%; background: #0f172a;
+      border: 1px solid #334155; border-radius: 16px; padding: 28px;
+      text-align: center; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    }
+    .launcher img { width: 100%; height: auto; border-radius: 10px; margin-bottom: 18px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    p { margin: 0 0 18px; color: #94a3b8; }
+    a.btn {
+      display: inline-block; padding: 11px 22px; border-radius: 10px;
+      background: #22d3ee; color: #04121d; text-decoration: none; font-weight: 700;
+    }
+    a.btn:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <main class="launcher">
+    <img src="./docs/assets/banner.svg" alt="JEES Qchess Multi-Modal Experiment Playground"/>
+    <h1>JEES Multi-Modal Experiment Playground</h1>
+    <p>Opening the 100% offline zero-build workbench&hellip;</p>
+    <a class="btn" href="./jees_playground/index.html">Launch Playground &rarr;</a>
+  </main>
+  <script>
+    window.location.replace('./jees_playground/index.html');
+  </script>
+</body>
+</html>

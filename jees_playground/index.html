@@ -1,10 +1,427 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>JEES Playground — Compression + KV + Chess</title>
-<link rel="stylesheet" href="styles.css"/></head>
-<body><header><h1>JEES Playground</h1><p>Visualize Compression & KV results and compute JEES metrics locally.</p></header>
-<main>
-<section class="card"><h2>1) Compression Viewer</h2><div class="inputs"><input type="file" id="csvFile" accept=".csv"/><button id="loadSampleCsv">Load sample</button></div><div id="csvSummary" class="mono small"></div><canvas id="plotRatioSpeed" width="900" height="360"></canvas><canvas id="plotRatioDecomp" width="900" height="360"></canvas><div id="csvTable" class="table"></div></section>
-<section class="card"><h2>2) KV-cache Viewer</h2><div class="inputs"><input type="file" id="kvJson" accept=".json"/><button id="loadSampleKv">Load sample</button></div><div id="kvSummary" class="mono small"></div></section>
-<section class="card"><h2>3) JEES Chess Metric</h2><div class="inputs"><textarea id="fenInput" rows="6" placeholder="FEN per line..."></textarea><div class="row"><button id="loadSampleFEN">Load sample</button><label>Blunder threshold: <input type="range" id="thresh" min="0.5" max="3.0" step="0.1" value="1.5"></label><span id="threshLabel" class="small mono">1.5</span></div></div><div class="jeesRow"><div class="gauge"><canvas id="gaugeTension" width="220" height="160"></canvas><div class="glabel">Tension</div></div><div class="gauge"><canvas id="gaugeCoherence" width="220" height="160"></canvas><div class="glabel">Coherence</div></div><div class="gauge"><canvas id="gaugeCollapse" width="220" height="160"></canvas><div class="glabel">Collapse</div></div></div><div class="row"><div id="jeesNumbers" class="mono"></div></div><div class="row"><div id="board" class="board"></div><div class="controls"><button id="prevPos">◀ Prev</button><button id="nextPos">Next ▶</button><div class="mono small" id="fenNow"></div></div></div></section>
-</main><footer><p>All computations are local to your browser.</p></footer><script src="app.js"></script></body></html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="description" content="Zero-build, 100% offline multi-modal experiment playground: Compression Pareto Frontier, Transformer KV-Cache Footprint Analyzer, Chess Board Diff & Attack Comparator, and Qchess Split-Move Superposition Probe."/>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self';"/>
+  <title>JEES Qchess — Multi-Modal Experiment Playground</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg"/>
+  <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="../favicon.svg" width="38" height="38" alt="JEES emblem" class="brand-icon"/>
+        <div>
+          <h1>JEES <span class="brand-accent">Qchess</span></h1>
+          <p class="brand-sub">Multi-Modal Experiment Playground</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="pill pill-offline" title="Runs strictly in browser memory with zero network calls and zero API keys">
+          <span class="dot-live" aria-hidden="true"></span>
+          100% Offline · Zero API Keys
+        </span>
+        <button id="themeToggle" type="button" class="btn-ghost" aria-label="Toggle light or dark theme" title="Toggle theme (T)">
+          ☀ Light
+        </button>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Experiment labs">
+      <button id="tab-compression" type="button" class="tab active" role="tab" aria-selected="true" aria-controls="panel-compression" data-tab="compression">
+        <span class="tab-num">1</span> Compression Pareto
+      </button>
+      <button id="tab-kv" type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-kv" data-tab="kv">
+        <span class="tab-num">2</span> KV-Cache Analyzer
+      </button>
+      <button id="tab-chess" type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-chess" data-tab="chess">
+        <span class="tab-num">3</span> Chess Diff &amp; Material
+      </button>
+      <button id="tab-qchess" type="button" class="tab" role="tab" aria-selected="false" aria-controls="panel-qchess" data-tab="qchess">
+        <span class="tab-num">4</span> Qchess Probe
+      </button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="statusToast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- ===================== LAB 1: COMPRESSION PARETO ===================== -->
+    <section id="panel-compression" class="panel active" role="tabpanel" aria-labelledby="tab-compression">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Compression Pareto Frontier Lab</h2>
+            <p class="muted">Safe RFC-4180 CSV parser · Exact 2D skyline (ratio vs throughput) · Byte-weighted aggregation · OWASP-safe export</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnLoadSampleCsv" type="button" class="btn-primary">Load sample/results.csv</button>
+            <button id="btnLoadParetoDemo" type="button" class="btn-secondary">Load Multi-Codec Demo</button>
+            <button id="btnToggleCsvEdit" type="button" class="btn-ghost">Edit CSV</button>
+          </div>
+        </div>
+
+        <div id="csvDropZone" class="dropzone" tabindex="0" role="region" aria-label="Drop CSV file here or pick a file">
+          <label for="csvFile" class="drop-label">
+            <strong>Drag &amp; drop a benchmark <code>.csv</code> file here</strong> or click to browse
+          </label>
+          <input type="file" id="csvFile" accept=".csv,text/csv"/>
+        </div>
+
+        <div id="csvEditorWrap" class="hidden editor-wrap">
+          <label for="csvTextarea" class="field-label">Raw CSV Input (RFC-4180 parsed locally)</label>
+          <textarea id="csvTextarea" rows="7" class="mono-input" spellcheck="false"></textarea>
+          <div class="row-gap">
+            <button id="btnParseCsvText" type="button" class="btn-primary">Parse &amp; Recompute</button>
+            <span class="muted small">Empty numeric fields stay <code>null</code> (never silently coerced to 0).</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <label class="toggle-chip">
+            <input type="checkbox" id="csvLogScale"/>
+            <span>Log₁₀ X-Axis</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="csvAggregateMode"/>
+            <span>Group by Codec+Level (weighted ratio)</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="csvShowUnverified"/>
+            <span>Show failed-verify rows in table</span>
+          </label>
+          <label class="inline-field">
+            <span>Codec filter:</span>
+            <select id="csvCodecFilter" aria-label="Filter table by codec">
+              <option value="all">All codecs</option>
+            </select>
+          </label>
+          <div class="spacer"></div>
+          <button id="btnExportCsv" type="button" class="btn-ghost">Export CSV</button>
+          <button id="btnExportCsvJson" type="button" class="btn-ghost">Export JSON</button>
+        </div>
+
+        <div id="csvAuditBanner" class="audit-banner hidden" role="note"></div>
+        <div id="csvKpis" class="kpi-grid"></div>
+
+        <div class="chart-grid-2">
+          <div id="chartRatioComp" class="chart-card"></div>
+          <div id="chartRatioDecomp" class="chart-card"></div>
+        </div>
+
+        <div class="subhead-row">
+          <h3>Codec+Level Summary <span class="muted small">(Byte-weighted Σbytes/Σc_bytes vs unweighted mean)</span></h3>
+        </div>
+        <div id="csvSummaryTable" class="table-wrap"></div>
+
+        <div class="subhead-row">
+          <h3>Benchmark Rows <span class="muted small">(Click any header to sort)</span></h3>
+        </div>
+        <div id="csvDetailTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ===================== LAB 2: KV-CACHE ANALYZER ===================== -->
+    <section id="panel-kv" class="panel hidden" role="tabpanel" aria-labelledby="tab-kv">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Transformer KV-Cache Footprint Calculator</h2>
+            <p class="muted mono">KV Bytes = 2 × L × H<sub>kv</sub> × d<sub>head</sub> × S × B × b<sub>dtype</sub> (+ optional quant metadata &amp; PagedAttention padding)</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnExportKvCalc" type="button" class="btn-ghost">Export Calculation JSON</button>
+          </div>
+        </div>
+
+        <div class="preset-row" id="kvPresetButtons" role="group" aria-label="Model architecture presets"></div>
+
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Layers (L)</span>
+            <input type="number" id="kvLayers" min="1" max="512" value="32"/>
+          </label>
+          <label class="form-field">
+            <span>Query Heads (H<sub>q</sub>)</span>
+            <input type="number" id="kvQHeads" min="1" max="1024" value="32"/>
+          </label>
+          <label class="form-field">
+            <span>KV Heads (H<sub>kv</sub>)</span>
+            <input type="number" id="kvKvHeads" min="1" max="512" value="8"/>
+          </label>
+          <label class="form-field">
+            <span>Head Dim (d<sub>head</sub>)</span>
+            <input type="number" id="kvHeadDim" min="1" max="2048" value="128"/>
+          </label>
+          <label class="form-field">
+            <span>Seq Len (S tokens)</span>
+            <input type="number" id="kvSeqLen" min="1" max="1048576" value="8192"/>
+          </label>
+          <label class="form-field">
+            <span>Batch Size (B)</span>
+            <input type="number" id="kvBatch" min="1" max="4096" value="1"/>
+          </label>
+          <label class="form-field">
+            <span>VRAM Budget (GiB)</span>
+            <input type="number" id="kvBudget" min="0.5" max="2048" step="0.5" value="16"/>
+          </label>
+          <label class="form-field">
+            <span>Paged Block Size (0=off)</span>
+            <input type="number" id="kvBlockSize" min="0" max="4096" step="16" value="0"/>
+          </label>
+        </div>
+
+        <div class="controls-bar">
+          <label class="toggle-chip">
+            <input type="checkbox" id="kvQuantOverhead" checked/>
+            <span>Include FP16 scale + zero-point metadata (4 B / group)</span>
+          </label>
+          <label class="inline-field">
+            <span>Group size:</span>
+            <select id="kvGroupSize" aria-label="Quantization group size">
+              <option value="32">32</option>
+              <option value="64">64</option>
+              <option value="128" selected>128</option>
+              <option value="256">256</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="kvErrorBanner" class="audit-banner audit-error hidden" role="alert"></div>
+        <div id="kvKpis" class="kpi-grid"></div>
+
+        <div class="chart-grid-2">
+          <div id="chartKvBars" class="chart-card"></div>
+          <div id="chartKvScaling" class="chart-card"></div>
+        </div>
+
+        <div id="kvCalcTable" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2><code>kv_summary.json</code> Benchmark Comparator</h2>
+            <p class="muted">Compare empirical baseline vs KV-cache run metrics (handles zero values cleanly &amp; checks concurrency ratio).</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnLoadSampleKv" type="button" class="btn-primary">Load sample/kv_summary.json</button>
+            <button id="btnExportKvCompare" type="button" class="btn-ghost">Export Comparison JSON</button>
+          </div>
+        </div>
+
+        <div id="kvDropZone" class="dropzone" tabindex="0" role="region" aria-label="Drop kv_summary.json file here">
+          <label for="kvJsonFile" class="drop-label">
+            <strong>Drag &amp; drop a <code>kv_summary.json</code> file here</strong> or click to browse
+          </label>
+          <input type="file" id="kvJsonFile" accept=".json,application/json"/>
+        </div>
+
+        <div id="kvSummaryNotes" class="audit-banner hidden" role="note"></div>
+        <div id="kvSummaryTable" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ===================== LAB 3: CHESS DIFF & MATERIAL ===================== -->
+    <section id="panel-chess" class="panel hidden" role="tabpanel" aria-labelledby="tab-chess">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Side-by-Side Chess FEN Diff, Material &amp; Attack Comparator</h2>
+            <p class="muted">Strict FEN validator · Legal transition auditor · Attack heatmaps · Material-trajectory stability gauges</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnSendToQchess" type="button" class="btn-secondary">Open Position B in Qchess &rarr;</button>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <label class="inline-field">
+            <span>Preset:</span>
+            <select id="chessPresetSelect" aria-label="Load chess FEN sequence preset"></select>
+          </label>
+          <button id="btnLoadChessPreset" type="button" class="btn-primary">Load Preset</button>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chessStdBishop"/>
+            <span>Standard Bishop (3.0 vs JEES 3.25)</span>
+          </label>
+          <label class="inline-field">
+            <span>Attack overlay:</span>
+            <select id="chessHeatmapMode" aria-label="Attack heatmap overlay mode">
+              <option value="none">Off</option>
+              <option value="net" selected>Net Control (W − B)</option>
+              <option value="white">White Attacks</option>
+              <option value="black">Black Attacks</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>Collapse threshold:</span>
+            <input type="range" id="chessThreshold" min="0.5" max="5.0" step="0.25" value="1.5"/>
+            <span id="chessThresholdVal" class="mono">1.50</span>
+          </label>
+        </div>
+
+        <label for="fenInput" class="field-label">FEN Sequence (one position per line — validated live)</label>
+        <textarea id="fenInput" rows="6" class="mono-input" spellcheck="false" placeholder="Paste one FEN per line..."></textarea>
+        <div id="fenValidationBanner" class="audit-banner hidden" role="alert"></div>
+
+        <div class="controls-bar">
+          <button id="btnPrevPos" type="button" class="btn-secondary">&larr; Prev</button>
+          <button id="btnPlayPos" type="button" class="btn-ghost">▶ Play</button>
+          <button id="btnNextPos" type="button" class="btn-secondary">Next &rarr;</button>
+          <label class="inline-field">
+            <span>Pos A:</span>
+            <select id="selectPosA" aria-label="Select Position A"></select>
+          </label>
+          <label class="inline-field">
+            <span>Pos B:</span>
+            <select id="selectPosB" aria-label="Select Position B"></select>
+          </label>
+          <span id="chessPosStatus" class="mono small muted"></span>
+        </div>
+
+        <div class="boards-compare">
+          <div class="board-panel">
+            <div class="board-meta">
+              <h3>Position A <span id="metaA" class="mono small muted"></span></h3>
+              <div id="fenTextA" class="fen-readout mono"></div>
+            </div>
+            <div id="boardA" class="board-slot"></div>
+          </div>
+
+          <div class="board-panel">
+            <div class="board-meta">
+              <h3>Position B <span id="metaB" class="mono small muted"></span></h3>
+              <div id="fenTextB" class="fen-readout mono"></div>
+            </div>
+            <div id="boardB" class="board-slot"></div>
+          </div>
+        </div>
+
+        <div id="chessDiffBanner" class="audit-banner" role="note"></div>
+
+        <div class="gauge-row">
+          <div id="gaugeTension" class="gauge-card"></div>
+          <div id="gaugeCoherence" class="gauge-card"></div>
+          <div id="gaugeCollapse" class="gauge-card"></div>
+        </div>
+        <p class="honest-note">
+          <strong>Scientific Honesty Note:</strong> These three JEES indices summarize <em>material-balance deltas</em> (<code>ΔM = M_i − M_{i−1}</code>) across the FEN list — they are <strong>not</strong> positional chess-engine evaluations (e.g., Stockfish centipawns). Legacy angle mapping: <code>θ = [Tension/(Tension+1), Coherence, Collapse] × π</code>.
+        </p>
+
+        <div id="materialSparkline" class="chart-card"></div>
+        <div id="chessDiffDetails" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- ===================== LAB 4: QCHESS PROBE ===================== -->
+    <section id="panel-qchess" class="panel hidden" role="tabpanel" aria-labelledby="tab-qchess">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Qchess — Split-Move Superposition Probe</h2>
+            <p class="muted">Pedagogical Born-rule probability &amp; entropy sandbox over orthogonal legal chess moves (|ψ⟩ = Σ α<sub>k</sub>|B<sub>k</sub>⟩, Σ|α<sub>k</sub>|² ≡ 1)</p>
+          </div>
+          <div class="btn-group">
+            <select id="qchessPresetSelect" aria-label="Qchess preset position"></select>
+            <button id="btnLoadQchessPreset" type="button" class="btn-primary">Load</button>
+          </div>
+        </div>
+
+        <p class="honest-note">
+          <strong>No Pseudoscience Guarantee:</strong> Classical chess runs on classical rules. Qchess applies normalized complex amplitudes to legal move branches (and SU(2) unitary evolution to genuine <em>transposition</em> move orders that land on the exact same canonical board state) purely to teach superposition, Born rule <code>|α|²</code>, interference, entropy, and projective measurement collapse.
+        </p>
+
+        <div class="qchess-grid">
+          <div class="board-panel">
+            <h3>Superposition Overlay Board</h3>
+            <div id="qchessFenReadout" class="fen-readout mono"></div>
+            <div id="qchessBoard" class="board-slot"></div>
+            <div class="btn-group compact-top">
+              <button id="btnAutoSplit2" type="button" class="btn-ghost">Auto 2-Split</button>
+              <button id="btnAutoSplit4" type="button" class="btn-ghost">Auto 4-Split</button>
+              <button id="btnMeasureOnce" type="button" class="btn-primary">Measure &amp; Collapse</button>
+              <button id="btnSample1000" type="button" class="btn-secondary">Sample 1,000 Shots</button>
+            </div>
+            <div class="inline-field compact-top">
+              <label for="qchessSeed">PRNG Seed (Mulberry32):</label>
+              <input type="number" id="qchessSeed" value="2037" min="0" max="4294967295" class="seed-input"/>
+            </div>
+          </div>
+
+          <div class="qchess-controls">
+            <div id="qchessKpis" class="kpi-grid"></div>
+            <h3>Active Superposition Branches <span class="muted small">(Check 2–6 legal moves &amp; tune weights / phases)</span></h3>
+            <div id="qchessBranches" class="branch-list"></div>
+            <div class="inline-field compact-top">
+              <label for="qchessAddMove">Add legal move:</label>
+              <select id="qchessAddMove" aria-label="Add legal chess move to superposition"></select>
+              <button id="btnAddQMove" type="button" class="btn-secondary">+ Add</button>
+            </div>
+            <div id="qchessMeasurementBox" class="audit-banner hidden" role="status"></div>
+            <div id="qchessSampleTable" class="table-wrap compact-top"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>SU(2) Transposition Path Interference</h2>
+            <p class="muted">True quantum interference only occurs when two distinct move histories reach the exact same board state |B*⟩. Evolve via exact unitary coin U(θ, φ) with U†U ≡ I.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btnFindTransposition" type="button" class="btn-secondary">Auto-Find Transposition</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <label class="form-field wide">
+            <span>Path A (3 legal UCI moves, space-separated)</span>
+            <input type="text" id="intPathA" class="mono-input" value="e2e3 d7d5 g1f3"/>
+          </label>
+          <label class="form-field wide">
+            <span>Path B (3 legal UCI moves, space-separated)</span>
+            <input type="text" id="intPathB" class="mono-input" value="g1f3 d7d5 e2e3"/>
+          </label>
+          <label class="form-field">
+            <span>Relative Phase φ: <span id="intPhaseVal" class="mono">0°</span></span>
+            <input type="range" id="intPhase" min="0" max="360" step="5" value="0"/>
+          </label>
+          <label class="form-field">
+            <span>Coin Mix θ: <span id="intMixVal" class="mono">45°</span></span>
+            <input type="range" id="intMix" min="0" max="90" step="1" value="45"/>
+          </label>
+        </div>
+
+        <div id="intStatusBanner" class="audit-banner" role="note"></div>
+        <div class="interference-grid">
+          <div id="intPhasor" class="chart-card center-card"></div>
+          <div id="intReadout" class="chart-card"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>JEES Qchess Playground</strong> · Zero-build, 100% local &amp; offline ·
+      MIT License &copy; 2026 Aaron Blevens (<code>ablevens76</code>) ·
+      Keyboard shortcuts: <kbd>1</kbd>–<kbd>4</kbd> tabs, <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> chess step, <kbd>T</kbd> theme.
+    </p>
+  </footer>
+
+  <!-- Classic scripts in dependency order so file:// works cleanly with ZERO CORS errors -->
+  <script src="js/samples.js"></script>
+  <script src="js/csv-pareto.js"></script>
+  <script src="js/kv-cache.js"></script>
+  <script src="js/chess-core.js"></script>
+  <script src="js/qchess.js"></script>
+  <script src="js/svg-charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
